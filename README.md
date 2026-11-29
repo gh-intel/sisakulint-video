@@ -41,3 +41,9 @@ Open JTalk は英字を 1 文字ずつ読む（`sisakulint` → エスアイエ�
 | 名前 | 中身 | 長さ |
 |---|---|---|
 | `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856） | 約 69 秒 |
+
+## 読み上げの声とライセンス
+
+読み上げは pyopenjtalk（MIT）が同梱する HTS Voice "Mei"（© 2009-2013 Nagoya Institute of Technology, MMDAgent Project Team）で作る。声は Creative Commons Attribution 3.0（https://creativecommons.org/licenses/by/3.0/）なので、作った動画には声の名前と作者とライセンスを出す。どの動画も右下の帯に声の名前と CC BY 3.0 を、締めの場面に作者とライセンスの URL を出す。新しい動画の `page.html` もこの 2 つを残す。
+
+Open JTalk（修正 BSD）と辞書（NAIST と UniDic Consortium の BSD 系）は、このリポジトリでは再配布しない（pyopenjtalk の wheel と初回の取得に任せる）。
