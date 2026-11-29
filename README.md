@@ -60,5 +60,7 @@ Open JTalk（修正 BSD）と辞書（NAIST と UniDic Consortium の BSD 系）
 mkdir -p voices && for f in en_US-ljspeech-high.onnx en_US-ljspeech-high.onnx.json; do curl -fsSL -o voices/$f https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/high/$f; done
 ```
 
+Piper は英語の綴りの規則で読むので、`sisakulint` を `s ɪ s ɐ k j ʊ l ɪ n t`（「キュ」）と読む。英語の `say` には `Sisakoolint` と書く（字幕の `sub` は `sisakulint` のまま）。綴りの読みは `PiperVoice.load(<声の file>).phonemize(<文>)` で確かめられる。
+
 別の動画の fixture を使う動画は、`videos/<名前>/FIXTURES` にその fixture の名前を書く（`v0.4.2-en` は `v0.4.2`）。
 

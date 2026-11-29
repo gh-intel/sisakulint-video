@@ -5,7 +5,7 @@ TTS = ("piper", "voices/en_US-ljspeech-high.onnx")
 SCENES = [
     dict(id="intro", kind="card",
          sub="sisakulint v0.4.2 is out. Here are three main changes.",
-         say="Sisakulint version zero point four point two is out. Here are three main changes."),
+         say="Sisakoolint version zero point four point two is out. Here are three main changes."),
     dict(id="text", kind="split",
          sub="A Finding in a composite action now carries its call paths. a.yml and b.yml both call the action, so there are two.",
          say="A Finding in a composite action now carries its call paths. A dot yml and b dot yml both call the action, so there are two."),
