@@ -10,6 +10,8 @@ SL=$(realpath "${2:?sisakulint binary}")
 shift 2
 VDIR=$ROOT/videos/$VIDEO
 FIX=$ROOT/fixtures/$VIDEO
+# a video can share the fixtures of another video (videos/<name>/FIXTURES names it)
+[ -f "$VDIR/FIXTURES" ] && FIX=$ROOT/fixtures/$(cat "$VDIR/FIXTURES")
 OUT=$ROOT/out/$VIDEO
 [ -d "$VDIR" ] || { echo "no videos/$VIDEO" >&2; exit 64; }
 mkdir -p "$OUT"

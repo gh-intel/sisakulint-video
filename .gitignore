@@ -2,3 +2,4 @@ out/
 .venv/
 render/node_modules/
 __pycache__/
+voices/

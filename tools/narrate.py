@@ -16,11 +16,26 @@ spec = importlib.util.spec_from_file_location("scenes", video / "scenes.py")
 scenes = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scenes)
 
+# The TTS of the video: scenes.TTS is ("openjtalk",) (the default, Japanese) or
+# ("piper", <voice .onnx path relative to the repository>) (English).
+tts = getattr(scenes, "TTS", ("openjtalk",))
+if tts[0] == "piper":
+    from piper import PiperVoice
+    voice = PiperVoice.load(str(video.parent.parent / tts[1]))
+    SR = voice.config.sample_rate
+
+    def speak(text):
+        chunks = list(voice.synthesize(text))
+        return np.frombuffer(b"".join(c.audio_int16_bytes for c in chunks), np.int16), SR
+else:
+    def speak(text):
+        x, sr = pyopenjtalk.tts(text)
+        return np.clip(x, -32768, 32767).astype(np.int16), sr
+
 audio, timeline, t = [], [], 0.0
 for s in scenes.SCENES:
-    x, sr = pyopenjtalk.tts(s["say"])
+    x, sr = speak(s["say"])
     assert sr == SR, sr
-    x = np.clip(x, -32768, 32767).astype(np.int16)
     speech = len(x) / SR
     dur = LEAD + speech + TAIL
     audio += [np.zeros(int(LEAD * SR), np.int16), x, np.zeros(int(TAIL * SR), np.int16)]

@@ -44,9 +44,21 @@ Open JTalk は英字を 1 文字ずつ読む（`sisakulint` → エスアイエ�
 |---|---|---|
 | `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856） | 約 69 秒 |
 | `v0.4.2` | v0.4.2 の release: call path、`--read-all`、決して走らない step を報告しない（v0.4.1 と比べる）、self-hosted-runner の rule のエラーの直し（v0.4.1 と比べる）、ほかの変更 | 約 74 秒 |
+| `v0.4.2-en` | `v0.4.2` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | 約 59 秒 |
 
 ## 読み上げの声とライセンス
 
 読み上げは pyopenjtalk（MIT）が同梱する HTS Voice "Mei"（© 2009-2013 Nagoya Institute of Technology, MMDAgent Project Team）で作る。声は Creative Commons Attribution 3.0（https://creativecommons.org/licenses/by/3.0/）なので、作った動画には声の名前と作者とライセンスを出す。どの動画も右下の帯に声の名前と CC BY 3.0 を、締めの場面に作者とライセンスの URL を出す。新しい動画の `page.html` もこの 2 つを残す。
 
 Open JTalk（修正 BSD）と辞書（NAIST と UniDic Consortium の BSD 系）は、このリポジトリでは再配布しない（pyopenjtalk の wheel と初回の取得に任せる）。
+
+## 英語の動画
+
+英語の動画は `scenes.py` に `TTS = ("piper", "voices/en_US-ljspeech-high.onnx")` を書き、Piper（`piper-tts`、GPL-3.0-or-later、このリポジトリには入れず `tools/requirements.txt` で取る）で読み上げる。声 en_US-ljspeech は LJ Speech（public domain）で学習されたもので、表示の義務は無いが、動画の右下と締めに声の名前を出す。声の file（約 110 MB）は git に入れないので、先に取る:
+
+```sh
+mkdir -p voices && for f in en_US-ljspeech-high.onnx en_US-ljspeech-high.onnx.json; do curl -fsSL -o voices/$f https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/high/$f; done
+```
+
+別の動画の fixture を使う動画は、`videos/<名前>/FIXTURES` にその fixture の名前を書く（`v0.4.2-en` は `v0.4.2`）。
+
