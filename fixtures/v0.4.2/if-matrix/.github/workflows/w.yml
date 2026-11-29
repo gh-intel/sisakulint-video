@@ -1,0 +1,13 @@
+on: push
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu]
+    steps:
+      - if: matrix.os == 'windows'
+        env:
+          K: ${{ secrets.KEY }}
+        run: echo "${K:1}"

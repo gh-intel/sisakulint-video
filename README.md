@@ -38,9 +38,12 @@ Open JTalk は英字を 1 文字ずつ読む（`sisakulint` → エスアイエ�
 
 ## 今の動画
 
+`v0.4.2` は v0.4.1 と並べて走らせるので、`SISAKULINT_OLD=<v0.4.1 の binary> ./make.sh v0.4.2 <v0.4.2 の binary>` で作る。
+
 | 名前 | 中身 | 長さ |
 |---|---|---|
 | `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856） | 約 69 秒 |
+| `v0.4.2` | v0.4.2 の release: call path、`--read-all`、決して走らない step を報告しない（v0.4.1 と比べる）、self-hosted-runner の rule のエラーの直し（v0.4.1 と比べる）、ほかの変更 | 約 74 秒 |
 
 ## 読み上げの声とライセンス
 
