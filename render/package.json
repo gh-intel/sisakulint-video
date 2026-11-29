@@ -1,0 +1,13 @@
+{
+  "name": "sisakulint-video-render",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "playwright-core": "^1.56.1"
+  },
+  "private": true
+}

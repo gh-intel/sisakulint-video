@@ -1,2 +1,43 @@
 # sisakulint-video
-Short videos of sisakulint features, made from the real output of a sisakulint build and an Open JTalk narration
+
+sisakulint の機能を見せる短い動画（1920 × 1080、25 fps、H.264 + AAC）を、sisakulint の build を実際に走らせた出力から作る。形は、冒頭の段の図、左が「操作」（端末）、右が「表示」、下に字幕、読み上げの音声。
+
+画面の端末に出る行は、すべて `capture.sh` が sisakulint を走らせた出力である。手で書いた出力を画面に出さない。
+
+## 作る
+
+```sh
+./make.sh call-path <sisakulint の binary>            # out/call-path/call-path.mp4
+./make.sh call-path <sisakulint の binary> --still 3 30  # out/call-path/still-3.png など（配置の確認）
+```
+
+初回は `.venv/`（Python 3.12、`tools/requirements.txt`）と `render/node_modules/` を作る。Open JTalk の辞書は初回の読み上げで取得される。
+
+要るもの: `uv`、Node（`npm`）、`ffmpeg`、`jq`、Chromium（`$CHROMIUM`、無ければ `~/.cache/ms-playwright/chromium-*/chrome-linux64/chrome` の最も新しいもの）、日本語のフォント（Noto Sans CJK JP）。
+
+## 中身
+
+| 場所 | 役目 |
+|---|---|
+| `make.sh` | 1 本の動画を作る: capture → 読み上げ → 画面の書き出し |
+| `videos/<名前>/capture.sh` | fixture に sisakulint を走らせ、場面ごとの transcript（`$ コマンド`、出力、`$ echo $?` と終了コード）を `out/<名前>/` に書く |
+| `videos/<名前>/scenes.py` | 絵コンテ。場面ごとの字幕（`sub`）と読み上げの文（`say`）、page が読む data（`load_data`） |
+| `videos/<名前>/page.html` | 画面。`window.setT(秒)` でその時刻の画面を描く |
+| `fixtures/<名前>/` | sisakulint を走らせる説明用の repository |
+| `tools/narrate.py` | 場面ごとに Open JTalk で読み上げ、`narration.wav` と `data.js`（場面の時刻、版、transcript）を書く。場面の長さは読み上げの長さ + 前 0.6 秒 + 後 1.0 秒 |
+| `render/render.js` | Chromium で 1 コマずつ撮り、ffmpeg で `narration.wav` と合わせて mp4 にする |
+| `out/` | 作ったもの（git に入れない） |
+
+## 読み上げの文
+
+Open JTalk は英字を 1 文字ずつ読む（`sisakulint` → エスアイエス…）。`say` には英語の語をカタカナで書く（シサクリント、ファインディング、コールパス、ジェイソン、サリフ、エーヤムル など）。字幕の `sub` は英語の名前のまま書く。
+
+## 動画を足す
+
+`videos/<名前>/` に `capture.sh`・`scenes.py`・`page.html` を、`fixtures/<名前>/` に fixture を置き、`./make.sh <名前> <binary>` を走らせる。`call-path` を写して変えるのが早い。
+
+## 今の動画
+
+| 名前 | 中身 | 長さ |
+|---|---|---|
+| `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856） | 約 69 秒 |
