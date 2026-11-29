@@ -26,7 +26,7 @@ for f in a c; do
 done
 
 # the same command with v0.4.1 and with v0.4.2
-for d in if-matrix self-hosted; do
+for d in self-hosted; do
   cd "$FIX/$d"
   run "$d.txt" "sisakulint-0.4.1 --root . --format line" -- "$OLD" --root . --format line
   run "$d.txt" "sisakulint-0.4.2 --root . --format line" -- "$NEW" --root . --format line

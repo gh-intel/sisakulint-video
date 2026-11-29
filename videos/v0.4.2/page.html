@@ -20,6 +20,7 @@ html,body { width:1920px; height:1080px; background:var(--bg); color:var(--fg); 
 .step h2 { font-size:40px; margin-top:10px; }
 .step p { font-size:26px; color:var(--dim); margin-top:10px; line-height:1.5; }
 .step .where { font-size:20px; color:var(--accent); margin-top:14px; }
+.steps.many h2 { font-size:32px; }
 .arrow { font-size:44px; color:var(--dim); padding-top:70px; }
 .credit { position:absolute; left:110px; right:110px; bottom:40px; font-size:22px; color:var(--dim); line-height:1.5; }
 .split { position:absolute; inset:0; display:flex; }
@@ -77,16 +78,16 @@ function card(s, u) {
   const intro = s.id === 'intro';
   const steps = intro ? [
     ['1', '呼び出しの経路', 'composite action の Finding に call path が付く', 'text・JSON・SARIF、--read-all'],
-    ['2', '走らない step', '決して真にならない if を false と読む', 'v0.4.1 と比べる'],
-    ['3', 'self-hosted-runner', 'matrix でラベルが重なっても rule のエラーにしない', 'v0.4.1 と比べる'],
+    ['2', 'self-hosted-runner', 'matrix でラベルが重なっても rule のエラーにしない', 'v0.4.1 と比べる'],
   ] : [
     ['#784', 'artifact-poisoning', 'local の reusable workflow・composite action・upload-artifact/merge の upload も読む', ''],
     ['#870', '.. の uses', 'repository の外に出る uses の action も known-vulnerable-actions などで調べる', ''],
     ['#808', 'secret-exfiltration', 'pull_request_review の fork だけの job も扱う', ''],
+    ['#795', '走らない step', 'どの値でも真にならない if の step を報告しない', ''],
   ];
-  const on = intro ? Math.min(3, Math.floor(u * 4)) : 3;
+  const on = intro ? Math.min(steps.length, Math.floor(u * (steps.length + 1))) : steps.length;
   let h = `<div class="card"><h1>${intro ? 'sisakulint ' + esc(D.version) : 'ほかの変更'}</h1>
-    <div class="lead">${intro ? 'v0.4.1 からの主な変更' : 'sisakulint ' + esc(D.version) + '（' + esc(D.commit) + '）'}</div><div class="steps">`;
+    <div class="lead">${intro ? 'v0.4.1 からの主な変更' : 'sisakulint ' + esc(D.version) + '（' + esc(D.commit) + '）'}</div><div class="steps${steps.length > 3 ? ' many' : ''}">`;
   steps.forEach((x, i) => {
     if (i) h += `<div class="arrow">${intro ? '→' : '·'}</div>`;
     h += `<div class="step ${i < on ? 'on' : ''}"><div class="n">${x[0]}</div><h2>${x[1]}</h2><p>${esc(x[2])}</p><div class="where">${x[3]}</div></div>`;
@@ -149,11 +150,6 @@ function split(s, u, el) {
       n(520, 220, 'action.yml', 'Finding: untrusted-checkout', 'hit') +
       (phase === 1 ? `<div class="verdict" style="left:520px;top:360px;color:var(--crit)">a.yml を名指し → 報告する（exit 1）</div>`
                    : `<div class="verdict" style="left:360px;top:500px;color:var(--ok)">c.yml を名指し → 何も出ない（exit 0）</div>`) + `</div>`;
-  } else if (s.id === 'ifmatrix') {
-    left = reveal(D.ifmatrix, el, (l) => l.includes('secret-in-log') ? 'crit' : '');
-    rtitle = '決して走らない step';
-    right = fileView('.github/workflows/w.yml', D.files['if.yml'], el > 2 ? [8, 10] : []) +
-      `<div class="box ${el > 5 ? 'on' : ''}"><h3>matrix.os は ubuntu だけ</h3><div class="flow">v0.4.1: secret-in-log を 2 件（exit 2）</div><div class="flow">v0.4.2: なし（exit 0）</div></div>`;
   } else if (s.id === 'selfhosted') {
     left = reveal(D.selfhosted, el, (l) => l.includes('error:') ? 'crit' : (l.includes('self-hosted-runner.') ? 'hl' : ''));
     rtitle = '2 つの組み合わせが同じラベルを持つ';
