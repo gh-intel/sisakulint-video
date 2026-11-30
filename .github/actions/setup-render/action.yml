@@ -1,0 +1,28 @@
+name: setup-render
+description: Installs what make.sh needs on an Ubuntu runner (ffmpeg, jq, Japanese fonts, uv, the Node packages, Chromium and the Piper voice) and sets CHROMIUM.
+runs:
+  using: composite
+  steps:
+    - name: Install system tools
+      shell: bash
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y -q ffmpeg fonts-noto-cjk jq
+        python3 -m pip install --user -q uv
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+    - name: Install Node packages and Chromium
+      shell: bash
+      working-directory: render
+      run: |
+        npm ci --silent
+        npx playwright-core install --with-deps chromium
+        chrome=$(find "$HOME/.cache/ms-playwright" -path '*chrome-linux*/chrome' -type f | sort | tail -1)
+        test -x "$chrome"
+        echo "CHROMIUM=$chrome" >> "$GITHUB_ENV"
+    - name: Fetch the Piper voice
+      shell: bash
+      run: |
+        mkdir -p voices
+        for f in en_US-ljspeech-high.onnx en_US-ljspeech-high.onnx.json; do
+          curl -fsSL -o "voices/$f" "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/high/$f"
+        done

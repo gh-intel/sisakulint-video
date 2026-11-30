@@ -8,7 +8,8 @@ Every answer comes from the directory videos/<name>/ and the changed paths alone
   TITLE        the title shown on the documentation site
 
 Usage:
-  videos.py changed <base> <head>   names of the videos the commits change, one per line
+  videos.py changed <base> <head>   names of the videos changed from the merge base of <base> and <head>
+                                    to <head>, one per line
   videos.py versions <name>         "<new> <old>" ("-" when the video has no older version)
   videos.py meta <name> <mp4>       the JSON published next to the video
 """
@@ -88,7 +89,7 @@ def _duration(mp4: str) -> float:
 def main(argv: list[str]) -> int:
     if len(argv) == 3 and argv[0] == "changed":
         paths = subprocess.run(
-            ["git", "diff", "--name-only", argv[1], argv[2]], cwd=ROOT,
+            ["git", "diff", "--name-only", f"{argv[1]}...{argv[2]}"], cwd=ROOT,
             check=True, capture_output=True, text=True,
         ).stdout.splitlines()
         for name in changed_videos(paths, ROOT):
