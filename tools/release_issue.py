@@ -64,6 +64,12 @@ def plan(latest_tag: str, releases: list[dict], videos: set[str], titles: set[st
     xk = _key(latest_tag)
     if xk is None:
         return None
+    by_tag = {r["tag_name"]: r for r in releases}
+    release = by_tag.get(latest_tag)
+    if release is None or release.get("draft") or release.get("prerelease"):
+        # a mistyped tag of a manual run, or a release not yet published: an Issue for it would
+        # block the Issue of the real release, whose title is the same
+        return None
     x = latest_tag[1:]
     title = f"v{x} の動画を作る"
     if f"v{x}" in videos or title in titles:
@@ -81,10 +87,7 @@ def plan(latest_tag: str, releases: list[dict], videos: set[str], titles: set[st
     else:
         pk, pr = None, None
     p = pr["tag_name"][1:] if pr else None
-    by_tag = {r["tag_name"]: r for r in releases}
-    covered = [r for k, r in published if pk is None or k > pk]
-    if latest_tag in by_tag:
-        covered.append(by_tag[latest_tag])
+    covered = [r for k, r in published if pk is None or k > pk] + [release]
     links = "\n".join(f"- {r['tag_name']}: {r['html_url']}" for r in covered)
     body = template.format(x=x, p=p or "（無い）", release_links=links)
     comments = [c for r in covered for c in _split(r["tag_name"], r.get("body") or "（release notes は空）")]
@@ -100,7 +103,7 @@ def main(argv: list[str]) -> int:
     titles = set(Path(argv[4]).read_text().splitlines())
     r = plan(argv[2], releases, videos, titles, TEMPLATE.read_text())
     if r is None:
-        print(f"no Issue to open for {argv[2]}: not a version, or its video or Issue exists")
+        print(f"no Issue to open for {argv[2]}: not a published release, or its video or Issue exists")
         return 0
     out = Path(argv[5])
     out.mkdir(parents=True, exist_ok=True)

@@ -29,6 +29,14 @@ class PlanTest(unittest.TestCase):
     def test_skip_non_semver(self):
         self.assertIsNone(plan("v0.4.3-rc1", R, set(), set(), T))
 
+    def test_skip_tag_without_release(self):
+        self.assertIsNone(plan("v0.5.0", R, set(), set(), T))
+
+    def test_skip_draft_or_prerelease_tag(self):
+        rs = [rel("v0.4.3", draft=True), rel("v0.4.4", prerelease=True)] + R
+        self.assertIsNone(plan("v0.4.3", rs, set(), set(), T))
+        self.assertIsNone(plan("v0.4.4", rs, set(), set(), T))
+
     def test_p_is_last_video(self):
         r = plan("v0.4.2", R, {"v0.4.0"}, set(), T)
         self.assertEqual((r.p, [c.splitlines()[0] for c in r.comments]), ("0.4.0", ["## v0.4.1", "## v0.4.2"]))

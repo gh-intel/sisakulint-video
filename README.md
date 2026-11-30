@@ -48,7 +48,11 @@ Open JTalk は英字を 1 文字ずつ読む（`sisakulint` → エスアイエ�
 |---|---|---|
 | `follow-release.yml` | 毎日 1 回と手動 | gh-intel/sisakulint の最新の release `vX` に動画（`videos/vX/`）も Issue「`vX` の動画を作る」（open と closed）も無ければ、その Issue を開く。本文は `tools/release-issue.md`、release notes は版ごとの comment。hikaevi がこの Issue を受けて動画の PR を出す |
 | `render.yml` | すべての PR と手動 | PR が変えた動画（`videos/<名前>/` と、その fixture）を作り、mp4 と transcript を artifact に残す。動画を変えない PR は作らずに成功で終わる。main の ruleset はこの検査 `render` と、code owner の approve を要する |
-| `publish.yml` | main への push と手動 | push が変えた動画を作り、Release `video-<名前>` に `<名前>.mp4` と `<名前>.json`（題・版・言語・長さ）を置く（既にあれば差し替える）。文書の site gh-intel/lint は build のときにこれらの Release を取り込む |
+| `publish.yml` | main への push と手動 | Release が無いか古い動画を作り、Release `video-<名前>` に `<名前>.mp4` と `<名前>.json`（題・版・言語・長さ・`source`）を置く（既にあれば差し替える）。文書の site gh-intel/lint は build のときにこれらの Release を取り込む |
+
+`publish.yml` は、push の差分でなく、Release の JSON の `source`（その動画か fixture を最後に変えた commit）と今の commit を比べて作る動画を選ぶ。待っている間に取り消された run や、失敗した run の動画は、次の push で作られる。
+
+public の repository の schedule は、repository に 60 日 activity が無いと GitHub が止める。sisakulint の新しい release に Issue が開かないときは、Actions の画面で `follow-release` が止まっていないかを見る。
 
 道具のテスト: `python3 -m unittest discover -s tools/tests`。
 

@@ -7,11 +7,16 @@ Every answer comes from the directory videos/<name>/ and the changed paths alone
   OLD_VERSION  the older sisakulint version a release video compares against
   TITLE        the title shown on the documentation site
 
+A change to the tools every video shares (SHARED) builds call-path in a pull request, so a
+broken tool fails the check before it merges.
+
 Usage:
   videos.py changed <base> <head>   names of the videos changed from the merge base of <base> and <head>
                                     to <head>, one per line
   videos.py versions <name>         "<new> <old>" ("-" when the video has no older version)
   videos.py meta <name> <mp4>       the JSON published next to the video
+  videos.py stale <published.json>  names of the videos whose published source commit (a JSON object
+                                    name -> commit, from the releases) is not their last commit
 """
 import json
 import re
@@ -22,6 +27,9 @@ from pathlib import Path
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 RELEASE_NAME = re.compile(r"^v(\d+\.\d+\.\d+)(-en)?$")
 ROOT = Path(__file__).resolve().parents[1]
+SHARED = ("make.sh", "render/", "tools/narrate.py", "tools/requirements.txt", "tools/ci-render.sh",
+          ".github/actions/setup-render/")
+SHARED_PROBE = "call-path"
 
 
 def _read(path: Path) -> str | None:
@@ -35,12 +43,30 @@ def _fixture(name: str, root: Path) -> str:
 def changed_videos(paths: list[str], root: Path) -> list[str]:
     """The videos under root/videos whose own directory or fixture directory a path is in."""
     videos = sorted(p.name for p in (root / "videos").iterdir() if p.is_dir())
+    shared = any(p == s or (s.endswith("/") and p.startswith(s)) for p in paths for s in SHARED)
     out = []
     for name in videos:
         prefixes = (f"videos/{name}/", f"fixtures/{_fixture(name, root)}/")
-        if any(p.startswith(prefixes) for p in paths):
+        if any(p.startswith(prefixes) for p in paths) or (shared and name == SHARED_PROBE):
             out.append(name)
     return out
+
+
+def source(name: str, root: Path) -> str | None:
+    """The last commit that changed the video directory or its fixture directory (None outside git)."""
+    r = subprocess.run(
+        ["git", "-C", str(root), "log", "-1", "--format=%H", "--", f"videos/{name}/", f"fixtures/{_fixture(name, root)}/"],
+        capture_output=True, text=True,
+    )
+    if r.returncode != 0:
+        return None
+    return r.stdout.strip() or None
+
+
+def stale_videos(published: dict, root: Path) -> list[str]:
+    """The videos whose release has no source commit, or another one than their last commit."""
+    videos = sorted(p.name for p in (root / "videos").iterdir() if p.is_dir())
+    return [n for n in videos if n not in published or published[n] != source(n, root)]
 
 
 def _semver(value: str, what: str) -> str:
@@ -75,6 +101,7 @@ def meta(name: str, root: Path, duration: float) -> dict:
         "version": versions(name, root)[0],
         "language": "en" if name.endswith("-en") else "ja",
         "duration": round(duration, 1),
+        "source": source(name, root),
     }
 
 
@@ -99,6 +126,9 @@ def main(argv: list[str]) -> int:
         print(new, old or "-")
     elif len(argv) == 3 and argv[0] == "meta":
         print(json.dumps(meta(argv[1], ROOT, _duration(argv[2])), ensure_ascii=False))
+    elif len(argv) == 2 and argv[0] == "stale":
+        for name in stale_videos(json.loads(Path(argv[1]).read_text()), ROOT):
+            print(name)
     else:
         print(__doc__, file=sys.stderr)
         return 64

@@ -52,6 +52,7 @@ jobs:
           fi
           url=$(gh issue create -R "$REPO" --title "$title" --body-file "$work/out/body.md")
           for c in "$work/out"/comment-*.md; do
+            [ -e "$c" ] || continue
             gh issue comment "$url" --body-file "$c"
           done
           echo "opened $url"

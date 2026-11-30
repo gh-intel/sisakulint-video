@@ -1,8 +1,10 @@
 name: publish
-# Builds the videos a push to main changes and puts each into the release video-<name> of this
-# repository: <name>.mp4 and <name>.json (title, version, language, duration). The documentation
-# site gh-intel/lint fetches these releases when it builds. A manual run rebuilds the videos named,
-# or every video, and replaces their files.
+# On a push to main, builds every video whose release video-<name> is missing or was built from
+# another commit than the last one that changed the video or its fixture, and puts it into that
+# release: <name>.mp4 and <name>.json (title, version, language, duration, source commit). Choosing
+# by the releases, not by the pushed commits, makes up for a run that was cancelled while pending
+# or that failed. The documentation site gh-intel/lint fetches these releases when it builds.
+# A manual run rebuilds the videos named, or every video, and replaces their files.
 on:
   push:
     branches: [main]
@@ -30,11 +32,12 @@ jobs:
         id: pick
         env:
           EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
           INPUT: ${{ inputs.videos }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           if [ "$EVENT" = push ]; then
-            names=$(tools/pick-videos.sh changed "$BEFORE" "$GITHUB_SHA")
+            names=$(tools/pick-videos.sh stale)
           else
             names=$(tools/pick-videos.sh named "$INPUT")
           fi
@@ -51,6 +54,7 @@ jobs:
         if: steps.pick.outputs.names != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           NAMES: ${{ steps.pick.outputs.names }}
         run: |
           for name in $NAMES; do
