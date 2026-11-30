@@ -64,3 +64,4 @@ Piper は英語の綴りの規則で読むので、`sisakulint` を `s ɪ s ɐ k
 
 別の動画の fixture を使う動画は、`videos/<名前>/FIXTURES` にその fixture の名前を書く（`v0.4.2-en` は `v0.4.2`）。
 
+
