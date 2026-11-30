@@ -1,0 +1,61 @@
+name: render
+# Trial: can the videos be built on a GitHub-hosted runner?
+# Builds every video with the sisakulint release binaries and keeps the mp4 files as an artifact.
+on:
+  push:
+    branches: [ci-render-probe]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      NEW_VERSION: 0.4.2
+      OLD_VERSION: 0.4.1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install system tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg fonts-noto-cjk jq
+          python3 -m pip install --user -q uv
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Install Node packages and Chromium
+        working-directory: render
+        run: |
+          npm ci --silent
+          npx playwright-core install --with-deps chromium
+          chrome=$(find "$HOME/.cache/ms-playwright" -path '*chrome-linux*/chrome' -type f | sort | tail -1)
+          test -x "$chrome"
+          echo "CHROMIUM=$chrome" >> "$GITHUB_ENV"
+      - name: Fetch sisakulint
+        run: |
+          mkdir -p bin
+          for v in "$NEW_VERSION" "$OLD_VERSION"; do
+            mkdir -p "bin/$v"
+            curl -fsSL "https://github.com/gh-intel/sisakulint/releases/download/v$v/sisakulint_${v}_linux_amd64.tar.gz" | tar -xz -C "bin/$v" sisakulint
+            "bin/$v/sisakulint" --version
+          done
+      - name: Fetch the Piper voice
+        run: |
+          mkdir -p voices
+          for f in en_US-ljspeech-high.onnx en_US-ljspeech-high.onnx.json; do
+            curl -fsSL -o "voices/$f" "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ljspeech/high/$f"
+          done
+      - name: Render
+        run: |
+          export SISAKULINT_OLD="$PWD/bin/$OLD_VERSION/sisakulint"
+          for v in call-path v0.4.2 v0.4.2-en; do
+            start=$(date +%s)
+            ./make.sh "$v" "bin/$NEW_VERSION/sisakulint"
+            echo "$v took $(( $(date +%s) - start )) s"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: videos
+          path: out/*/*.mp4
+          retention-days: 7
