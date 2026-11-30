@@ -15,8 +15,13 @@ Usage:
                                     to <head>, one per line
   videos.py versions <name>         "<new> <old>" ("-" when the video has no older version)
   videos.py meta <name> <mp4>       the JSON published next to the video
-  videos.py stale <published.json>  names of the videos whose published source commit (a JSON object
-                                    name -> commit, from the releases) is not their last commit
+  videos.py stale <published.json>  names of the release videos whose published source commit (a JSON
+                                    object name -> commit, from the releases) is not their last commit
+  videos.py releases [<name>...]    the release videos among the names (every one when none is given);
+                                    exits 1 when a name is not a release video
+
+Only release videos (v<version>, v<version>-en) are published; the other videos (call-path) stay in
+the repository as the sample a change to the shared tools builds, and as a template.
 """
 import json
 import re
@@ -63,10 +68,19 @@ def source(name: str, root: Path) -> str | None:
     return r.stdout.strip() or None
 
 
+def release_videos(names: list[str], root: Path) -> list[str]:
+    """The release videos among names, or every release video under root/videos when names is empty."""
+    if not names:
+        return sorted(p.name for p in (root / "videos").iterdir() if p.is_dir() and RELEASE_NAME.match(p.name))
+    for n in names:
+        if not RELEASE_NAME.match(n):
+            raise ValueError(f"{n} is not a release video (v<version> or v<version>-en); only release videos are published")
+    return names
+
+
 def stale_videos(published: dict, root: Path) -> list[str]:
-    """The videos whose release has no source commit, or another one than their last commit."""
-    videos = sorted(p.name for p in (root / "videos").iterdir() if p.is_dir())
-    return [n for n in videos if n not in published or published[n] != source(n, root)]
+    """The release videos whose release has no source commit, or another one than their last commit."""
+    return [n for n in release_videos([], root) if n not in published or published[n] != source(n, root)]
 
 
 def _semver(value: str, what: str) -> str:
@@ -126,6 +140,14 @@ def main(argv: list[str]) -> int:
         print(new, old or "-")
     elif len(argv) == 3 and argv[0] == "meta":
         print(json.dumps(meta(argv[1], ROOT, _duration(argv[2])), ensure_ascii=False))
+    elif len(argv) >= 1 and argv[0] == "releases":
+        try:
+            names = release_videos(argv[1:], ROOT)
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 1
+        for name in names:
+            print(name)
     elif len(argv) == 2 and argv[0] == "stale":
         for name in stale_videos(json.loads(Path(argv[1]).read_text()), ROOT):
             print(name)

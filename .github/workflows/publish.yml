@@ -1,17 +1,19 @@
 name: publish
-# On a push to main, builds every video whose release video-<name> is missing or was built from
+# Publishes the release videos (v<version>, v<version>-en) only; the other videos (call-path) stay
+# in the repository as a sample and a template.
+# On a push to main, builds every release video whose release video-<name> is missing or was built from
 # another commit than the last one that changed the video or its fixture, and puts it into that
 # release: <name>.mp4 and <name>.json (title, version, language, duration, source commit). Choosing
 # by the releases, not by the pushed commits, makes up for a run that was cancelled while pending
 # or that failed. The documentation site gh-intel/lint fetches these releases when it builds.
-# A manual run rebuilds the videos named, or every video, and replaces their files.
+# A manual run rebuilds the release videos named, or every release video, and replaces their files.
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
       videos:
-        description: Names of the videos to publish, separated by spaces (empty publishes every video)
+        description: Names of the release videos to publish, separated by spaces (empty publishes every release video)
         required: false
         default: ""
 permissions:
@@ -38,8 +40,12 @@ jobs:
         run: |
           if [ "$EVENT" = push ]; then
             names=$(tools/pick-videos.sh stale)
-          else
+          elif [ -n "$INPUT" ]; then
             names=$(tools/pick-videos.sh named "$INPUT")
+            python3 tools/videos.py releases $names > /dev/null
+          else
+            names=$(python3 tools/videos.py releases)
+            names=$(echo $names)
           fi
           echo "names=$names" >> "$GITHUB_OUTPUT"
           if [ -n "$names" ]; then echo "publishing: $names"; else echo "no video changed; nothing to publish"; fi

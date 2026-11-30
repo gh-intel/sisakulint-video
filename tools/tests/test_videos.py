@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from videos import changed_videos, meta, source, stale_videos, versions  # noqa: E402
+from videos import changed_videos, meta, release_videos, source, stale_videos, versions  # noqa: E402
 
 
 class VideosTest(unittest.TestCase):
@@ -58,9 +58,20 @@ class VideosTest(unittest.TestCase):
         self.assertEqual((source("a", self.root), source("v0.4.2-en", self.root)), (first, second))
 
     def test_stale_videos(self):
+        (self.root / "videos/v0.4.2/TITLE").write_text("t\n")
         head = self._repo()
-        published = {"a": head, "v0.4.2-en": "0" * 40}
-        self.assertEqual(stale_videos(published, self.root), ["v0.4.2", "v0.4.2-en"])
+        published = {"v0.4.2": head, "v0.4.2-en": "0" * 40}
+        self.assertEqual(stale_videos(published, self.root), ["v0.4.2-en"])
+
+    def test_stale_videos_are_release_videos_only(self):
+        self._repo()
+        self.assertEqual(stale_videos({}, self.root), ["v0.4.2", "v0.4.2-en"])
+
+    def test_release_videos(self):
+        self.assertEqual(release_videos([], self.root), ["v0.4.2", "v0.4.2-en"])
+        self.assertEqual(release_videos(["v0.4.2-en"], self.root), ["v0.4.2-en"])
+        with self.assertRaises(ValueError):
+            release_videos(["a"], self.root)
 
     def test_meta_has_source(self):
         head = self._repo()
