@@ -48,9 +48,11 @@ Open JTalk は英字を 1 文字ずつ読む（`sisakulint` → エスアイエ�
 |---|---|---|
 | `follow-release.yml` | 毎日 1 回と手動 | gh-intel/sisakulint の最新の release `vX` に動画（`videos/vX/`）も Issue「`vX` の動画を作る」（open と closed）も無ければ、その Issue を開く。本文は `tools/release-issue.md`、release notes は版ごとの comment。hikaevi がこの Issue を受けて動画の PR を出す |
 | `render.yml` | すべての PR と手動 | PR が変えた動画（`videos/<名前>/` と、その fixture）を作り、mp4 と transcript を artifact に残す。動画を変えない PR は作らずに成功で終わる。main の ruleset はこの検査 `render` と、code owner の approve を要する |
-| `publish.yml` | main への push と手動 | Release が無いか古い動画を作り、Release `video-<名前>` に `<名前>.mp4` と `<名前>.json`（題・版・言語・長さ・`source`）を置く（既にあれば差し替える）。文書の site gh-intel/lint は build のときにこれらの Release を取り込む |
+| `publish.yml` | main への push と手動 | 版の動画（`v<版>`・`v<版>-en`）のうち、Release が無いか古いものを作り、Release `video-<名前>` に `<名前>.mp4` と `<名前>.json`（題・版・言語・長さ・`source`）を置く（既にあれば差し替える）。文書の site gh-intel/lint は build のときにこれらの Release を取り込む |
 
 `publish.yml` は、push の差分でなく、Release の JSON の `source`（その動画か fixture を最後に変えた commit）と今の commit を比べて作る動画を選ぶ。待っている間に取り消された run や、失敗した run の動画は、次の push で作られる。
+
+公開するのは版の動画だけである。`call-path` のような機能の動画は公開せず、共有の道具を変える PR で `render` が作る見本と、新しい動画の手本として repository に置く。
 
 public の repository の schedule は、repository に 60 日 activity が無いと GitHub が止める。sisakulint の新しい release に Issue が開かないときは、Actions の画面で `follow-release` が止まっていないかを見る。
 
@@ -62,7 +64,7 @@ public の repository の schedule は、repository に 60 日 activity が無�
 
 | 名前 | 中身 | 長さ |
 |---|---|---|
-| `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856） | 約 69 秒 |
+| `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856）。公開しない | 約 69 秒 |
 | `v0.4.2` | v0.4.2 の release: call path、`--read-all`、self-hosted-runner の rule のエラーの直し（v0.4.1 と比べる）、ほかの変更（決して真にならない if の扱いを含む） | 約 61 秒 |
 | `v0.4.2-en` | `v0.4.2` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | 約 50 秒 |
 
