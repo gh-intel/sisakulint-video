@@ -3,3 +3,4 @@ out/
 render/node_modules/
 __pycache__/
 voices/
+bin/

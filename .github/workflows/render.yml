@@ -1,0 +1,55 @@
+name: render
+# Builds the videos a pull request changes and keeps them as an artifact, so a person can watch
+# them before approving. Runs on every pull request, with no path filter: the ruleset of main
+# requires the check "render", and a pull request that changes no video passes it without building.
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      videos:
+        description: Names of the videos to build, separated by spaces (empty builds every video)
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Unit tests
+        run: python3 -m unittest discover -s tools/tests -v
+      - name: Choose the videos
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          INPUT: ${{ inputs.videos }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            names=$(tools/pick-videos.sh changed "$BASE" "$HEAD")
+          else
+            names=$(tools/pick-videos.sh named "$INPUT")
+          fi
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+          if [ -n "$names" ]; then echo "building: $names"; else echo "no video changed; nothing to build"; fi
+      - if: steps.pick.outputs.names != ''
+        uses: ./.github/actions/setup-render
+      - name: Render
+        if: steps.pick.outputs.names != ''
+        env:
+          NAMES: ${{ steps.pick.outputs.names }}
+        run: tools/ci-render.sh $NAMES
+      - if: steps.pick.outputs.names != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: videos
+          path: |
+            out/*/*.mp4
+            out/*/*.txt
+          retention-days: 7

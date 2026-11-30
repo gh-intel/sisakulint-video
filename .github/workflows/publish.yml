@@ -1,0 +1,73 @@
+name: publish
+# On a push to main, builds every video whose release video-<name> is missing or was built from
+# another commit than the last one that changed the video or its fixture, and puts it into that
+# release: <name>.mp4 and <name>.json (title, version, language, duration, source commit). Choosing
+# by the releases, not by the pushed commits, makes up for a run that was cancelled while pending
+# or that failed. The documentation site gh-intel/lint fetches these releases when it builds.
+# A manual run rebuilds the videos named, or every video, and replaces their files.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      videos:
+        description: Names of the videos to publish, separated by spaces (empty publishes every video)
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Choose the videos
+        id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT: ${{ inputs.videos }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            names=$(tools/pick-videos.sh stale)
+          else
+            names=$(tools/pick-videos.sh named "$INPUT")
+          fi
+          echo "names=$names" >> "$GITHUB_OUTPUT"
+          if [ -n "$names" ]; then echo "publishing: $names"; else echo "no video changed; nothing to publish"; fi
+      - if: steps.pick.outputs.names != ''
+        uses: ./.github/actions/setup-render
+      - name: Render
+        if: steps.pick.outputs.names != ''
+        env:
+          NAMES: ${{ steps.pick.outputs.names }}
+        run: tools/ci-render.sh $NAMES
+      - name: Put the videos into their releases
+        if: steps.pick.outputs.names != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAMES: ${{ steps.pick.outputs.names }}
+        run: |
+          for name in $NAMES; do
+            mp4="out/$name/$name.mp4"
+            json="out/$name/$name.json"
+            python3 tools/videos.py meta "$name" "$mp4" > "$json"
+            cat "$json"
+            title=$(jq -r .title "$json")
+            version=$(jq -r .version "$json")
+            if gh release view "video-$name" > /dev/null 2>&1; then
+              gh release upload "video-$name" "$mp4" "$json" --clobber
+            else
+              gh release create "video-$name" "$mp4" "$json" --target "$GITHUB_SHA" \
+                --title "$title" --notes "$title (sisakulint $version)" --latest=false
+            fi
+          done

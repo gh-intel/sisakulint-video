@@ -1,0 +1,58 @@
+name: follow-release
+# Opens the Issue "v<X> の動画を作る" when gh-intel/sisakulint has a release v<X> with no video
+# here and no such Issue, open or closed. hikaevi takes the Issue and opens a pull request with
+# the two videos; tools/release-issue.md is the text of the Issue.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to look at, such as v0.4.2 (empty for the latest release)
+        required: false
+        default: ""
+      dry_run:
+        description: Print the Issue instead of opening it
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: follow-release
+  cancel-in-progress: false
+jobs:
+  follow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Open the Issue for the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          work=$(mktemp -d)
+          gh api repos/gh-intel/sisakulint/releases --paginate --slurp | jq 'add' > "$work/releases.json"
+          tag=${TAG:-$(gh api repos/gh-intel/sisakulint/releases/latest --jq .tag_name)}
+          gh issue list -R "$REPO" --state all --limit 1000 --json title --jq '.[].title' > "$work/titles.txt"
+          python3 tools/release_issue.py plan "$work/releases.json" "$tag" videos "$work/titles.txt" "$work/out"
+          [ -f "$work/out/title.txt" ] || exit 0
+          title=$(cat "$work/out/title.txt")
+          if [ "$DRY_RUN" = true ]; then
+            echo "dry run: would open \"$title\""
+            wc -m "$work/out/"*.md
+            cat "$work/out/body.md"
+            exit 0
+          fi
+          url=$(gh issue create -R "$REPO" --title "$title" --body-file "$work/out/body.md")
+          for c in "$work/out"/comment-*.md; do
+            [ -e "$c" ] || continue
+            gh issue comment "$url" --body-file "$c"
+          done
+          echo "opened $url"
