@@ -31,21 +31,11 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
           INPUT: ${{ inputs.videos }}
         run: |
-          set -f
           if [ "$EVENT" = pull_request ]; then
-            names=$(python3 tools/videos.py changed "$BASE" "$HEAD")
-          elif [ -n "$INPUT" ]; then
-            names=$INPUT
+            names=$(tools/pick-videos.sh changed "$BASE" "$HEAD")
           else
-            names=$(ls videos)
+            names=$(tools/pick-videos.sh named "$INPUT")
           fi
-          names=$(echo $names)
-          for n in $names; do
-            if ! [[ $n =~ ^[A-Za-z0-9._-]+$ ]] || [ ! -d "videos/$n" ]; then
-              echo "no video named $n" >&2
-              exit 1
-            fi
-          done
           echo "names=$names" >> "$GITHUB_OUTPUT"
           if [ -n "$names" ]; then echo "building: $names"; else echo "no video changed; nothing to build"; fi
       - if: steps.pick.outputs.names != ''

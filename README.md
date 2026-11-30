@@ -23,9 +23,15 @@ sisakulint の機能を見せる短い動画（1920 × 1080、25 fps、H.264 + A
 | `videos/<名前>/capture.sh` | fixture に sisakulint を走らせ、場面ごとの transcript（`$ コマンド`、出力、`$ echo $?` と終了コード）を `out/<名前>/` に書く |
 | `videos/<名前>/scenes.py` | 絵コンテ。場面ごとの字幕（`sub`）と読み上げの文（`say`）、page が読む data（`load_data`） |
 | `videos/<名前>/page.html` | 画面。`window.setT(秒)` でその時刻の画面を描く |
+| `videos/<名前>/TITLE` | 文書の site に出す題（1 行） |
+| `videos/<名前>/OLD_VERSION` | 版の動画が比べる前の sisakulint の版（`SISAKULINT_OLD` に入る binary の版） |
+| `videos/<名前>/VERSION` | 名前が `v<版>`・`v<版>-en` でない動画が使う sisakulint の版（`call-path` は `0.4.2`） |
 | `fixtures/<名前>/` | sisakulint を走らせる説明用の repository |
 | `tools/narrate.py` | 場面ごとに Open JTalk で読み上げ、`narration.wav` と `data.js`（場面の時刻、版、transcript）を書く。場面の長さは読み上げの長さ + 前 0.6 秒 + 後 1.0 秒 |
 | `render/render.js` | Chromium で 1 コマずつ撮り、ffmpeg で `narration.wav` と合わせて mp4 にする |
+| `tools/videos.py` | 動画の名前・版・題・言語を、上の file と変わった path から決める（`changed`・`versions`・`meta`） |
+| `tools/release_issue.py`・`tools/release-issue.md` | 新しい release の動画を頼む Issue の題・本文・comment を決める |
+| `tools/pick-videos.sh`・`tools/ci-render.sh` | CI が作る動画を選び、その版の release の binary で作る |
 | `out/` | 作ったもの（git に入れない） |
 
 ## 読み上げの文
@@ -34,7 +40,17 @@ Open JTalk は英字を 1 文字ずつ読む（`sisakulint` → エスアイエ�
 
 ## 動画を足す
 
-`videos/<名前>/` に `capture.sh`・`scenes.py`・`page.html` を、`fixtures/<名前>/` に fixture を置き、`./make.sh <名前> <binary>` を走らせる。`call-path` を写して変えるのが早い。
+`videos/<名前>/` に `capture.sh`・`scenes.py`・`page.html`・`TITLE`（版の動画は `OLD_VERSION`、ほかは `VERSION` も）を、`fixtures/<名前>/` に fixture を置き、`./make.sh <名前> <binary>` を走らせる。`call-path` を写して変えるのが早い。
+
+## CI と公開
+
+| workflow | いつ | 何をする |
+|---|---|---|
+| `follow-release.yml` | 毎日 1 回と手動 | gh-intel/sisakulint の最新の release `vX` に動画（`videos/vX/`）も Issue「`vX` の動画を作る」（open と closed）も無ければ、その Issue を開く。本文は `tools/release-issue.md`、release notes は版ごとの comment。hikaevi がこの Issue を受けて動画の PR を出す |
+| `render.yml` | すべての PR と手動 | PR が変えた動画（`videos/<名前>/` と、その fixture）を作り、mp4 と transcript を artifact に残す。動画を変えない PR は作らずに成功で終わる。main の ruleset はこの検査 `render` と、code owner の approve を要する |
+| `publish.yml` | main への push と手動 | push が変えた動画を作り、Release `video-<名前>` に `<名前>.mp4` と `<名前>.json`（題・版・言語・長さ）を置く（既にあれば差し替える）。文書の site gh-intel/lint は build のときにこれらの Release を取り込む |
+
+道具のテスト: `python3 -m unittest discover -s tools/tests`。
 
 ## 今の動画
 
