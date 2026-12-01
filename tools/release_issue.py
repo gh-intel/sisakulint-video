@@ -60,6 +60,36 @@ def _split(heading: str, notes: str) -> list[str]:
     return out
 
 
+def _notes_section(body: str) -> str | None:
+    """The hand-written "## Notes" section of a release body, without its heading (None when absent)."""
+    out, inside = [], False
+    for line in body.splitlines():
+        if line.strip() == "## Notes":
+            inside = True
+            continue
+        if inside and line.startswith("## "):
+            break
+        if inside:
+            out.append(line)
+    text = "\n".join(out).strip()
+    return text or None
+
+
+def _release_notes(covered: list[dict]) -> str:
+    """The Notes sections of the covered releases, oldest first, for the Issue body. The agent that
+    writes the videos may not receive the comments of the Issue, so the body carries them."""
+    parts, missing = [], []
+    for r in covered:
+        notes = _notes_section(r.get("body") or "")
+        if notes:
+            parts.append(f"### {r['tag_name']}\n\n{notes}")
+        else:
+            missing.append(r["tag_name"])
+    if missing:
+        parts.append("このほかの release には「## Notes」の節が無い: " + "、".join(missing) + "。変更は comment の release notes か、release の頁を見る。")
+    return "\n\n".join(parts)
+
+
 def plan(latest_tag: str, releases: list[dict], videos: set[str], titles: set[str], template: str) -> Plan | None:
     xk = _key(latest_tag)
     if xk is None:
@@ -89,7 +119,10 @@ def plan(latest_tag: str, releases: list[dict], videos: set[str], titles: set[st
     p = pr["tag_name"][1:] if pr else None
     covered = [r for k, r in published if pk is None or k > pk] + [release]
     links = "\n".join(f"- {r['tag_name']}: {r['html_url']}" for r in covered)
-    body = template.format(x=x, p=p or "（無い）", release_links=links)
+    body = template.format(x=x, p=p or "（無い）", release_links=links, release_notes=_release_notes(covered))
+    if len(body) > COMMENT_LIMIT:
+        body = template.format(x=x, p=p or "（無い）", release_links=links,
+                               release_notes="（「## Notes」の節は、Issue の本文の上限を超えるので省いた。comment の release notes か、release の頁を見る。）")
     comments = [c for r in covered for c in _split(r["tag_name"], r.get("body") or "（release notes は空）")]
     return Plan(x=x, p=p, title=title, body=body, comments=comments)
 

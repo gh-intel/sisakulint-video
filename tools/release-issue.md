@@ -15,9 +15,11 @@ sisakulint v{x} が release された。v{x} で何が変わったかを見せ�
 
 ## release notes
 
-v{p} より後から v{x} までの release（下の一覧）の notes を、この Issue の comment に版ごとに置いた（Issue の本文の上限を超えるため）。動画の候補は、これらすべての版の変更である。
+v{p} より後から v{x} までの release（下の一覧）が、動画の候補である。各 release の手書きの「## Notes」の節を、下に写した。上流の PR の番号（`#872` など）は、この節から取る。release notes の全文（commit の一覧を含む）は、この Issue の comment に版ごとに置いた。comment が読めないときは、release の頁を見る。
 
 {release_links}
+
+{release_notes}
 
 ## 変更の選び方
 
