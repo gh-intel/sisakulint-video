@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<style>
+:root { --bg:#0f1115; --panel:#16191f; --line:#2a2f38; --fg:#e8eaed; --dim:#8b93a1; --accent:#7aa2f7; --warn:#f7c66a; --crit:#f7768e; --ok:#9ece6a; }
+* { box-sizing:border-box; margin:0; padding:0; }
+html,body { width:1920px; height:1080px; background:var(--bg); color:var(--fg); font-family:"Noto Sans CJK JP",sans-serif; overflow:hidden; }
+.mono { font-family:"Noto Sans Mono CJK JP","DejaVu Sans Mono",monospace; }
+#stage { position:absolute; inset:0 0 150px 0; }
+#sub { position:absolute; left:0; right:0; bottom:0; height:150px; background:#08090c; border-top:1px solid var(--line);
+       display:flex; align-items:center; justify-content:center; padding:0 120px 24px; text-align:center;
+       font-size:36px; font-weight:700; line-height:1.4; text-wrap:balance; word-break:auto-phrase; }
+#foot { position:absolute; right:24px; bottom:8px; font-size:17px; color:var(--dim); }
+.card { position:absolute; inset:0; padding:90px 110px; }
+.card h1 { font-size:64px; font-weight:800; }
+.card .lead { margin-top:14px; font-size:28px; color:var(--dim); }
+.steps { display:flex; gap:40px; margin-top:70px; align-items:flex-start; }
+.step { flex:1; border-top:2px solid var(--line); padding-top:22px; opacity:.25; transition:none; }
+.step.on { opacity:1; border-color:var(--accent); }
+.step .n { color:var(--dim); font-size:24px; }
+.step h2 { font-size:40px; margin-top:10px; }
+.step p { font-size:26px; color:var(--dim); margin-top:10px; line-height:1.5; }
+.step .where { font-size:20px; color:var(--accent); margin-top:14px; }
+.steps.many h2 { font-size:32px; }
+.arrow { font-size:44px; color:var(--dim); padding-top:70px; }
+.credit { position:absolute; left:110px; right:110px; bottom:40px; font-size:22px; color:var(--dim); line-height:1.5; }
+.split { position:absolute; inset:0; display:flex; }
+.pane { position:relative; height:100%; display:flex; flex-direction:column; }
+.pane.left { width:50%; background:#000; border-right:1px solid var(--line); }
+.pane.right { width:50%; background:var(--panel); }
+.hdr { height:52px; display:flex; align-items:center; gap:14px; padding:0 22px; border-bottom:1px solid var(--line); font-size:20px; color:var(--dim); flex:none; }
+.hdr b { color:var(--fg); font-size:22px; }
+.dot { width:10px; height:10px; border-radius:50%; background:var(--ok); display:inline-block; }
+.term { flex:1; padding:18px 22px; font-size:19px; line-height:1.45; white-space:pre-wrap; word-break:break-all; overflow:hidden; }
+.term .cmd { color:var(--ok); }
+.term .hl { color:var(--warn); font-weight:700; }
+.term .crit { color:var(--crit); font-weight:700; }
+.cursor { display:inline-block; width:11px; height:22px; background:var(--fg); vertical-align:text-bottom; }
+.body { flex:1; padding:26px 30px; overflow:hidden; }
+.file { border:1px solid var(--line); border-radius:8px; margin-bottom:24px; background:#0f1218; }
+.file .name { padding:10px 16px; border-bottom:1px solid var(--line); font-size:20px; color:var(--dim); }
+.file pre { padding:10px 0; font-size:20px; line-height:1.5; }
+.row { display:flex; gap:20px; }
+.row .file { flex:1; min-width:0; }
+.row .file pre { font-size:18px; }
+.file .ln { display:block; padding:0 16px; }
+.file .ln i { display:inline-block; width:34px; color:#555d6b; font-style:normal; }
+.file .ln.mark { background:rgba(247,198,106,.16); box-shadow:inset 4px 0 var(--warn); }
+.box { border:1px solid var(--line); border-radius:10px; padding:18px 22px; margin-bottom:26px; background:#0f1218; opacity:.25; }
+.box.on { opacity:1; border-color:var(--accent); }
+.box h3 { font-size:26px; margin-bottom:12px; }
+.box h3 span { color:var(--dim); font-size:20px; font-weight:400; margin-left:12px; }
+.flow { font-size:21px; line-height:1.6; margin:8px 0 14px; }
+.flow .k { color:var(--dim); font-size:18px; }
+.chip { display:inline-block; padding:2px 10px; border-radius:6px; background:#222833; margin:2px 0; }
+.chip.ev { background:#2a2433; }
+.chip.fd { background:#3a2228; }
+.graph { position:relative; height:600px; margin-top:10px; }
+.node { position:absolute; width:300px; padding:16px 18px; border:2px solid var(--line); border-radius:10px; background:#0f1218; font-size:24px; }
+.node small { display:block; color:var(--dim); font-size:18px; margin-top:6px; }
+.node.named { border-color:var(--accent); box-shadow:0 0 0 4px rgba(122,162,247,.25); }
+.node.hit { border-color:var(--crit); }
+.edge { position:absolute; height:3px; background:#3a4150; transform-origin:0 50%; }
+.verdict { position:absolute; font-size:24px; font-weight:700; }
+</style></head>
+<body>
+<div id="stage"></div>
+<div id="sub"></div>
+<div id="foot"></div>
+<script src="data.js"></script>
+<script>
+const D = window.DATA, $ = (h) => { const e = document.createElement('div'); e.innerHTML = h; return e.firstElementChild; };
+// The voice is CC BY 3.0: every video names it (footer) and its license (outro).
+const VOICE_CREDIT = '音声: HTS Voice "Mei" © 2009-2013 Nagoya Institute of Technology, MMDAgent Project Team (CC BY 3.0)';
+const esc = (s) => s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function sceneAt(t) { let s = D.timeline[0]; for (const x of D.timeline) if (t >= x.start) s = x; return s; }
+
+function card(s, u) {
+  const intro = s.id === 'intro';
+  const steps = intro ? [
+    ['1', 'untrusted-checkout', 'git fetch で pull request の head を checkout して走らせる所を新たに報告する', 'v0.4.3 と比べる'],
+    ['2', 'untrusted-checkout', 'fetch する ref が決まらないときは inconclusive にする', 'v0.4.3 と比べる'],
+    ['3', 'secrets-inherit', '読んでいない local の callee は inconclusive にする', 'v0.4.3 と比べる'],
+  ] : [
+    ['1', 'untrusted-checkout', 'git fetch で pull request の head を checkout して走らせる所を新たに報告する', ''],
+    ['2', 'untrusted-checkout', 'fetch する ref が決まらないときは inconclusive にする', ''],
+    ['3', 'secrets-inherit', '読んでいない local の callee は inconclusive にする', ''],
+  ];
+  const on = intro ? Math.min(steps.length, Math.floor(u * (steps.length + 1))) : steps.length;
+  let h = `<div class="card"><h1>${intro ? 'sisakulint ' + esc(D.version) : 'まとめ'}</h1>
+    <div class="lead">${intro ? 'v0.4.3 からの主な変更' : 'sisakulint ' + esc(D.version) + '（' + esc(D.commit) + '）'}</div><div class="steps${steps.length > 3 ? ' many' : ''}">`;
+  steps.forEach((x, i) => {
+    if (i) h += `<div class="arrow">${intro ? '→' : '·'}</div>`;
+    h += `<div class="step ${i < on ? 'on' : ''}"><div class="n">${x[0]}</div><h2>${x[1]}</h2><p>${esc(x[2])}</p><div class="where">${x[3]}</div></div>`;
+  });
+  if (!intro) h += `</div><div class="credit">${esc(VOICE_CREDIT)}<br>https://creativecommons.org/licenses/by/3.0/`;
+  return h + `</div></div>`;
+}
+
+// reveal a transcript: commands (lines starting with "$ ") are typed, output lines appear fast.
+function reveal(text, elapsed, mark) {
+  const lines = text.replace(/\n$/, '').split('\n');
+  let budget = elapsed, out = [], cursor = true;
+  for (const l of lines) {
+    if (l.startsWith('$ ')) {
+      const need = l.length / 38 + 0.25;
+      if (budget < need) { const n = Math.max(0, Math.floor((budget - 0.25) * 38)); out.push(`<span class="cmd">${esc(l.slice(0, Math.max(2, n)))}</span><span class="cursor"></span>`); cursor = false; budget = -1; break; }
+      budget -= need; out.push(`<span class="cmd">${esc(l)}</span>`);
+    } else {
+      const need = 0.035;
+      if (budget < need) { budget = -1; break; }
+      budget -= need;
+      let cls = mark(l); out.push(cls ? `<span class="${cls}">${esc(l)}</span>` : esc(l));
+    }
+  }
+  if (cursor) out.push('<span class="cmd">$ </span><span class="cursor"></span>');
+  return out.join('\n');
+}
+
+function fileView(name, text, marks) {
+  const ls = text.replace(/\n$/, '').split('\n').map((l, i) =>
+    `<span class="ln ${marks.includes(i + 1) ? 'mark' : ''}"><i>${i + 1}</i>${esc(l)}</span>`).join('');
+  return `<div class="file"><div class="name mono">${name}</div><pre class="mono">${ls}</pre></div>`;
+}
+
+function split(s, u, el) {
+  let left = '', right = '', rtitle = '';
+  const mark = (l) => l.startsWith('$ ') ? '' : (l.includes('critical') || l.includes('sisakulint:') ? 'crit' : (l.includes(': high ') || l.includes(': quality ') ? 'hl' : ''));
+  if (s.id === 'gitfetch') {
+    left = reveal(D.gitfetch, el, mark);
+    rtitle = 'pull request の head を fetch して npm ci';
+    right = fileView('.github/workflows/build.yml', D.files['build.yml'], el > 2 ? [12, 15, 16, 17] : []) +
+      `<div class="box ${el > 6 ? 'on' : ''}"><h3>git fetch origin "$HEAD_SHA"</h3><div class="flow">v0.4.3: untrusted-checkout は出ない</div><div class="flow">v0.4.4: critical の untrusted-checkout.executed</div></div>`;
+  } else if (s.id === 'refunknown') {
+    left = reveal(D.refunknown, el, mark);
+    rtitle = 'fetch する ref を script が決める';
+    right = fileView('.github/workflows/build.yml', D.files['pick.yml'], el > 2 ? [15, 16, 17] : []) +
+      `<div class="box ${el > 6 ? 'on' : ''}"><h3>REF="$(./scripts/pick-ref.sh)"</h3><div class="flow">v0.4.3: untrusted-checkout は出ない（exit 2）</div><div class="flow">v0.4.4: inconclusive の untrusted-checkout（exit 10）</div></div>`;
+  } else if (s.id === 'inherit') {
+    left = reveal(D.inherit, el, mark);
+    rtitle = 'secrets: inherit で読んでいない workflow を呼ぶ';
+    right = fileView('.github/workflows/release.yml', D.files['release.yml'], el > 2 ? [5, 6] : []) +
+      `<div class="box ${el > 6 ? 'on' : ''}"><h3>sisakulint .github/workflows/release.yml</h3><div class="flow">v0.4.3: secrets-inherit.local</div><div class="flow">v0.4.4: secrets-inherit.local-callee-unread [inconclusive]</div></div>`;
+  }
+  return `<div class="split"><div class="pane left"><div class="hdr"><span class="dot"></span><b>操作</b>端末（コマンドと出力）</div><div class="term mono">${left}</div></div>` +
+         `<div class="pane right"><div class="hdr"><b>表示</b>${rtitle}</div><div class="body">${right}</div></div></div>`;
+}
+
+window.setT = function (t) {
+  const s = sceneAt(t), el = t - s.start, u = el / s.dur;
+  document.getElementById('stage').innerHTML = s.kind === 'card' ? card(s, u) : split(s, u, el);
+  document.getElementById('sub').textContent = s.sub;
+};
+document.getElementById('foot').textContent = 'sisakulint ' + D.version + '（' + D.commit + '）で撮影 · 例の workflow は説明用に作ったもの · 音声: HTS Voice "Mei" (CC BY 3.0)';
+window.setT(0);
+</script></body></html>
