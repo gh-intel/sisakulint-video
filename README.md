@@ -60,13 +60,15 @@ public の repository の schedule は、repository に 60 日 activity が無�
 
 ## 今の動画
 
-`v0.4.2` は v0.4.1 と並べて走らせるので、`SISAKULINT_OLD=<v0.4.1 の binary> ./make.sh v0.4.2 <v0.4.2 の binary>` で作る。
+`v0.4.2` は v0.4.1 と並べて走らせるので、`SISAKULINT_OLD=<v0.4.1 の binary> ./make.sh v0.4.2 <v0.4.2 の binary>` で作る。`v0.4.3` も同じく、`SISAKULINT_OLD=<v0.4.2 の binary> ./make.sh v0.4.3 <v0.4.3 の binary>` で作る。
 
 | 名前 | 中身 | 長さ |
 |---|---|---|
 | `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856）。公開しない | 約 69 秒 |
 | `v0.4.2` | v0.4.2 の release: call path、`--read-all`、self-hosted-runner の rule のエラーの直し（v0.4.1 と比べる）、ほかの変更（決して真にならない if の扱いを含む） | 約 61 秒 |
 | `v0.4.2-en` | `v0.4.2` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | 約 50 秒 |
+| `v0.4.3` | v0.4.3 の release: 新しい quality rule の private-key-in-secrets、unmasked-secret-exposure の見逃しの直し、envvar-injection の誤報の直し（どれも v0.4.2 と比べる） | — |
+| `v0.4.3-en` | `v0.4.3` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
 
 ## 読み上げの声とライセンス
 

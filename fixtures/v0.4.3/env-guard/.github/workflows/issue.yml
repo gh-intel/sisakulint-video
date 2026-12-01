@@ -1,0 +1,17 @@
+on:
+  issues:
+    types: [opened]
+permissions: {}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          T: ${{ github.event.issue.title }}
+        run: |
+          if ! [[ "$T" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Invalid number: $T" >&2
+            exit 0
+          fi
+          echo "NUMBER=pr.$T" >> "$GITHUB_ENV"

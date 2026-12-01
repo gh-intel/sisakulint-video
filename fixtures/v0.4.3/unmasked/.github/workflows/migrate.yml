@@ -1,0 +1,10 @@
+on: push
+permissions: {}
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DB: ${{ secrets.DB }}
+    steps:
+      - run: ./migrate.sh "${{ fromJSON((github.head_ref || env).DB).password }}"
