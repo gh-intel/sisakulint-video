@@ -60,7 +60,7 @@ public の repository の schedule は、repository に 60 日 activity が無�
 
 ## 今の動画
 
-`v0.4.2` は v0.4.1 と並べて走らせるので、`SISAKULINT_OLD=<v0.4.1 の binary> ./make.sh v0.4.2 <v0.4.2 の binary>` で作る。`v0.4.3` も同じく、`SISAKULINT_OLD=<v0.4.2 の binary> ./make.sh v0.4.3 <v0.4.3 の binary>` で作る。`v0.4.4` は `SISAKULINT_OLD=<v0.4.3 の binary> ./make.sh v0.4.4 <v0.4.4 の binary>` で作る。
+`v0.4.2` は v0.4.1 と並べて走らせるので、`SISAKULINT_OLD=<v0.4.1 の binary> ./make.sh v0.4.2 <v0.4.2 の binary>` で作る。`v0.4.3` も同じく、`SISAKULINT_OLD=<v0.4.2 の binary> ./make.sh v0.4.3 <v0.4.3 の binary>` で作る。`v0.4.4` は `SISAKULINT_OLD=<v0.4.3 の binary> ./make.sh v0.4.4 <v0.4.4 の binary>` で作る。`v0.4.5` は `SISAKULINT_OLD=<v0.4.4 の binary> ./make.sh v0.4.5 <v0.4.5 の binary>` で作る。
 
 | 名前 | 中身 | 長さ |
 |---|---|---|
@@ -71,6 +71,8 @@ public の repository の schedule は、repository に 60 日 activity が無�
 | `v0.4.3-en` | `v0.4.3` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
 | `v0.4.4` | v0.4.4 の release: untrusted-checkout が git fetch で pull request の head を checkout して走らせる所を新たに報告、fetch する ref が決まらないときの inconclusive、secrets-inherit の読んでいない local の callee の inconclusive（どれも v0.4.3 と比べる） | — |
 | `v0.4.4-en` | `v0.4.4` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
+| `v0.4.5` | v0.4.5 の release: GitHub が止めた workflow の Finding の印 `workflow disabled`、新しい quality rule の never-true-job-if、docker/build-push-action の digest への code-injection の誤報の直し（どれも v0.4.4 と比べる） | — |
+| `v0.4.5-en` | `v0.4.5` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
 
 ## 読み上げの声とライセンス
 
