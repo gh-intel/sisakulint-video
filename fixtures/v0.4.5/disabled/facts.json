@@ -1,0 +1,3 @@
+{"schema":"sisakulint/facts/v0","facts":[
+{"query":{"kind":"workflow.enabled","repo":"octo/app","path":".github/workflows/greet.yml"},"state":"found","value":false}
+]}
