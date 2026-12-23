@@ -1,0 +1,13 @@
+name: unpack-note
+description: Unpack the note of a branch from notes.tar
+inputs:
+  branch:
+    description: The branch whose note is unpacked
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BRANCH: ${{ inputs.branch }}
+      run: tar -xf notes.tar "$BRANCH" || echo "no note"
