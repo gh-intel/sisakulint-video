@@ -6,11 +6,17 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
 
+case "$(uname -m)" in
+  x86_64) ARCH=amd64 ;;
+  aarch64 | arm64) ARCH=arm64 ;;
+  *) echo "no sisakulint release for $(uname -m)" >&2; exit 1 ;;
+esac
+
 fetch() {
   local v=$1
   [ -x "bin/$v/sisakulint" ] && return
   mkdir -p "bin/$v"
-  curl -fsSL "https://github.com/gh-intel/sisakulint/releases/download/v$v/sisakulint_${v}_linux_amd64.tar.gz" | tar -xz -C "bin/$v" sisakulint
+  curl -fsSL "https://github.com/gh-intel/sisakulint/releases/download/v$v/sisakulint_${v}_linux_${ARCH}.tar.gz" | tar -xz -C "bin/$v" sisakulint
   "bin/$v/sisakulint" --version
 }
 
