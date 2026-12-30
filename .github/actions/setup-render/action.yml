@@ -1,5 +1,5 @@
 name: setup-render
-description: Installs what make.sh needs on an Ubuntu runner (ffmpeg, jq, Japanese fonts, uv, the Node packages, Chromium and the Piper voice) and sets CHROMIUM.
+description: Installs what make.sh needs on an Ubuntu runner (ffmpeg, jq, Japanese fonts, a C++ toolchain, uv, the Node packages, Chromium and the Piper voice) and sets CHROMIUM.
 runs:
   using: composite
   steps:
@@ -7,8 +7,9 @@ runs:
       shell: bash
       run: |
         sudo apt-get update -q
-        sudo apt-get install -y -q ffmpeg fonts-noto-cjk jq
-        python3 -m pip install --user -q uv
+        # pyopenjtalk is published as source only: it needs a compiler and the Python headers.
+        sudo apt-get install -y -q build-essential cmake ffmpeg fonts-noto-cjk jq python3-dev python3-pip
+        python3 -m pip install --user --break-system-packages -q uv
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
     - name: Install Node packages and Chromium
       shell: bash
