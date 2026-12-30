@@ -65,15 +65,15 @@ public の repository の schedule は、repository に 60 日 activity が無�
 | 名前 | 中身 | 長さ |
 |---|---|---|
 | `call-path` | composite action の中の Finding の call path（text・JSON の `call_paths`・SARIF の `codeFlows`）と、`--read-all` で呼び出し元だけを名指したときの報告（上流 #853・#856）。公開しない | 約 69 秒 |
-| `v0.4.2` | v0.4.2 の release: call path、`--read-all`、self-hosted-runner の rule のエラーの直し（v0.4.1 と比べる）、ほかの変更（決して真にならない if の扱いを含む） | 約 61 秒 |
+| `v0.4.2` | v0.4.2 の release: call path、`--read-all`、self-hosted-runner の rule のエラーの修正（v0.4.1 と比べる）、ほかの変更（決して真にならない if の扱いを含む） | 約 61 秒 |
 | `v0.4.2-en` | `v0.4.2` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | 約 50 秒 |
-| `v0.4.3` | v0.4.3 の release: 新しい quality rule の private-key-in-secrets、unmasked-secret-exposure の見逃しの直し、envvar-injection の誤報の直し（どれも v0.4.2 と比べる） | — |
+| `v0.4.3` | v0.4.3 の release: 新しい quality rule の private-key-in-secrets、unmasked-secret-exposure の見逃しの修正、envvar-injection の誤報の修正（どれも v0.4.2 と比べる） | — |
 | `v0.4.3-en` | `v0.4.3` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
 | `v0.4.4` | v0.4.4 の release: untrusted-checkout が git fetch で pull request の head を checkout して走らせる所を新たに報告、fetch する ref が決まらないときの inconclusive、secrets-inherit の読んでいない local の callee の inconclusive（どれも v0.4.3 と比べる） | — |
 | `v0.4.4-en` | `v0.4.4` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
-| `v0.4.5` | v0.4.5 の release: GitHub が止めた workflow の Finding の印 `workflow disabled`、新しい quality rule の never-true-job-if、docker/build-push-action の digest への code-injection の誤報の直し（どれも v0.4.4 と比べる） | — |
+| `v0.4.5` | v0.4.5 の release: GitHub が止めた workflow の Finding の印 `workflow disabled`、新しい quality rule の never-true-job-if、docker/build-push-action の digest への code-injection の誤報の修正（どれも v0.4.4 と比べる） | — |
 | `v0.4.5-en` | `v0.4.5` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
-| `v0.5.0` | v0.5.0 の release: 書く直しを名前で選ぶ `--fix`、quality rule の指摘で exit code を変える `--add-rule` と `--fail-on-quality`、env に移した input を引数に渡す形の argument-injection の見逃しの直し（どれも v0.4.5 と比べる） | — |
+| `v0.5.0` | v0.5.0 の release: 適用する修正を名前で選ぶ `--fix`、quality rule の指摘で exit code を変える `--add-rule` と `--fail-on-quality`、env に移した input を引数に渡す形の argument-injection の見逃しの修正（どれも v0.4.5 と比べる） | — |
 | `v0.5.0-en` | `v0.5.0` の英語版（同じ fixture と出力、字幕・読み上げ・画面の見出しが英語） | — |
 
 ## 読み上げの声とライセンス
